@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Business Card</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+  <script type="module" src="firebase.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB47paaCgKg7_RGVHwK3bwWLPhkXn2JST4",
+      authDomain: "bussnies-cards.firebaseapp.com",
+      projectId: "bussnies-cards",
+      storageBucket: "bussnies-cards.firebasestorage.app",
+      messagingSenderId: "1026828005887",
+      appId: "1:1026828005887:web:5c1766b261f6cd5e0b37ca"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    async function loadCard() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const username = urlParams.get("user");
+      if (!username) {
+        document.getElementById("card").innerHTML = "<p style='color:white;'>❌ No user specified</p>";
+        return;
+      }
+
+      const ref = doc(db, "users", username);
+      const snap = await getDoc(ref);
+
+      if (snap.exists()) {
+        const data = snap.data();
+        document.getElementById("name").textContent = data.name || "No Name";
+        document.getElementById("photo").src = data.photo || "https://via.placeholder.com/150";
+        document.getElementById("links").innerHTML = `
+          ${data.linkedin ? `<a href="${data.linkedin}" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a>` : ""}
+          ${data.gmail ? `<a href="mailto:${data.gmail}" target="_blank"><i class="fas fa-envelope"></i> Gmail</a>` : ""}
+          ${data.whatsapp ? `<a href="https://wa.me/${data.whatsapp}" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a>` : ""}
+          ${data.facebook ? `<a href="${data.facebook}" target="_blank"><i class="fab fa-facebook"></i> Facebook</a>` : ""}
+          ${data.tiktok ? `<a href="${data.tiktok}" target="_blank"><i class="fab fa-tiktok"></i> TikTok</a>` : ""}
+          ${data.instagram ? `<a href="${data.instagram}" target="_blank"><i class="fab fa-instagram"></i> Instagram</a>` : ""}
+        `;
+      } else {
+        document.getElementById("card").innerHTML = "<p style='color:white;'>⚠️ User not found.</p>";
+      }
+    }
+
+    loadCard();
+  </script>
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #0e0e0e;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .card {
+      text-align: center;
+      background: #111;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 15px gold;
+      width: 320px;
+    }
+    .card img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 2px solid gold;
+      object-fit: cover;
+      margin-bottom: 15px;
+    }
+    .name {
+      font-size: 22px;
+      font-weight: 600;
+      color: gold;
+    }
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .links a {
+      background: #1c1c1c;
+      color: white;
+      text-decoration: none;
+      padding: 10px;
+      border-radius: 10px;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .links a:hover {
+      background: gold;
+      color: black;
+      transform: scale(1.05);
+    }
+    .links i {
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <img id="photo" src="https://via.placeholder.com/150" alt="Profile photo">
+    <div class="name" id="name">Loading...</div>
+    <div class="links" id="links"></div>
+  </div>
+</body>
+</html>
